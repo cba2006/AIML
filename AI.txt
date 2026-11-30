@@ -1,0 +1,151 @@
+#SIMPLEREFLEX AGENT 
+
+class Vacuum:
+    def __init__(self):
+        self.room = 'A'
+        self.dirt = {'A': 'Dirty', 'B': 'Dirty'}
+    def percept(self):
+        return self.room, self.dirt[self.room]
+    def action(self, act):
+        if act == 'Suck':
+            self.dirt[self.room] = 'Clean'
+            print("[Environment] Sucked dirt in Room", self.room)
+        elif act == 'Right':
+            self.room = 'B'
+            print("[Environment] Moved to Room B")
+        else:
+            self.room = 'A'
+            print("[Environment] Moved to Room A")
+class Agent:
+    def choose(self, p):
+        if p[1] == 'Dirty':
+            return 'Suck'
+        return 'Right' if p[0] == 'A' else 'Left'
+e = Vacuum()
+a = Agent()
+print("=== Starting Simple Reflex Agent Simulation ===")
+for i in range(1, 6):
+    print("\n--- Step", i, "---")
+    p = e.percept()
+    print("Agent percept: Location =", p[0], ", Status =", p[1])
+    act = a.choose(p)
+    print("Agent Action:", act)
+    e.action(act)
+
+
+#GOALBASED AGENT
+
+def elevator(current, goal):
+    if current < goal:
+        return "Move Up"
+    elif current > goal:
+        return "Move Down"
+
+current = int(input("enter current floor: "))
+goal = int(input("enter destination floor: "))
+
+print("\nElevator started")
+
+while current != goal:
+    action = elevator(current, goal)
+    print("Current Floor:", current)
+    print("Action:", action)
+
+    if action == "Move Up":
+        current += 1
+    else:
+        current -= 1
+
+print("Elevator reached floor", current)
+print("Goal Reached.")
+
+
+#UCS
+
+import heapq
+def ucs(graph, start, goal):
+    q = [(0, start, [])]
+    visited = set()
+    while q:
+        cost, node, path = heapq.heappop(q)
+        if node == goal:
+            return path + [node], cost
+        if node not in visited:
+            visited.add(node)
+            for next, value in graph[node].items():
+                heapq.heappush(q, (cost + value, next, path + [node]))
+    return None, None
+graph = {
+    'A': {'B': 4, 'C': 3},
+    'B': {'C': 1, 'D': 5},
+    'C': {'D': 8},
+    'D': {'C': 2},
+    'E': {}
+}
+path, cost = ucs(graph, 'A', 'E')
+if path:
+    print("Path:", path)
+    print("Cost:", cost)
+else:   
+    print("Goal E not reachable from A")
+
+
+#N-QUEENS
+
+def safe(q, r, c):
+    for i in range(c):
+        if q[i] == r or abs(q[i]-r) == abs(i-c):
+            return False
+    return True
+def solve(q, c, n):
+    if c == n:
+        return True
+    for r in range(n):
+        if safe(q, r, c):
+            q[c] = r
+            if solve(q, c+1, n):
+                return True
+            q[c] = -1
+    return False
+n = int(input("Enter number of queens: "))
+q = [-1] * n
+if solve(q, 0, n):
+    print("Solution:")
+    for r in range(n):
+        for c in range(n):
+            print("Q" if q[c] == r else ".", end=" ")
+        print()
+else:
+    print("No solution exists")
+
+
+# A*
+
+import heapq
+goal = "123456780"
+start = "123456708"
+def h(s):
+    return sum(s[i] != goal[i] for i in range(9))
+def astar(start):
+    pq = [(h(start), 0, start, "")]
+    visited = set()
+    while pq:
+        f, g, s, path = heapq.heappop(pq)
+        if s == goal:
+            print("Solution:", path)
+            print("Moves:", g)
+            return
+        if s in visited:
+            continue
+        visited.add(s)
+        z = s.index("0")
+        for d, move in [(-3,"U"),(3,"D"),(-1,"L"),(1,"R")]:
+            n = z + d
+            if 0 <= n < 9 and not (d == -1 and z % 3 == 0) and not (d == 1 and z % 3 == 2):
+                t = list(s)
+                t[z], t[n] = t[n], t[z]
+                ns = "".join(t)
+                if ns not in visited:
+                    heapq.heappush(pq, (g+1+h(ns), g+1, ns, path+move))
+    print("No solution")
+astar(start)
